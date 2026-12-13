@@ -1,0 +1,254 @@
+{%- macro crest(src, cls="") -%}
+{% if src %}<span class="shl-logo {{ cls }}"><img src="{{ src }}" alt=""></span>{% endif %}
+{%- endmacro -%}
+
+<div class="shl{% if grey %} shl--grey{% endif %}{% if not pulse %} shl--still{% endif %}">
+    {% if show_header %}
+    <h2 class="module-header">{{ heading or translations.get("title", "SHL") }}</h2>
+    {% endif %}
+
+    {% if state == "empty" %}
+    <div class="shl-message small">Ingen SHL-tabell tillgänglig just nu.</div>
+    {% if error %}<div class="shl-message xsmall dimmed">Försöker igen om en stund.</div>{% endif %}
+    {% else %}
+
+    {% if panel %}
+    <div class="shl-live{% if takeover %} shl-live--takeover{% endif %}">
+        {% for game in panel %}
+        {% if hero %}
+        <div class="shl-hero{% if game.live %} shl-hero--live{% endif %}{% if game.finished %} shl-hero--done{% endif %}">
+            <div class="shl-hero-tag">
+                {% if game.live %}<span class="shl-dot"></span>{% endif %}
+                <span class="shl-hero-tag-text{% if not game.live %} dimmed{% endif %}">{{ game.tag }}</span>
+            </div>
+            <div class="shl-hero-score">
+                <div class="shl-hero-side shl-hero-side--home{% if game.home.fav %} shl-fav-text{% endif %}">
+                    {{ crest(game.home.logo, "shl-logo--hero") }}<span class="shl-hero-team">{{ game.home.name }}</span>
+                </div>
+                {% if game.score %}
+                <span class="shl-hero-nums">{{ game.score }}</span>
+                {% elif game.start %}
+                <span class="shl-hero-nums shl-countdown" data-start="{{ game.start }}">{{ game.countdown }}</span>
+                {% else %}
+                <span class="shl-hero-nums">–</span>
+                {% endif %}
+                <div class="shl-hero-side shl-hero-side--away{% if game.away.fav %} shl-fav-text{% endif %}">
+                    {{ crest(game.away.logo, "shl-logo--hero") }}<span class="shl-hero-team">{{ game.away.name }}</span>
+                </div>
+            </div>
+            {% if game.venue %}<div class="shl-hero-venue xsmall dimmed">{{ game.venue }}</div>{% endif %}
+            {% if game.events %}
+            <div class="shl-events xsmall">
+                {% for e in game.events %}
+                <div class="shl-event shl-event--{{ e.type }}">
+                    <span class="shl-event-time dimmed">{% if e.period %}P{{ e.period }} {% endif %}{{ e.time }}</span>
+                    <span class="shl-event-type">{{ "MÅL" if e.type == "goal" else "UTV" }}</span>
+                    <span class="shl-event-who">{% if e.player %}{{ e.player }}{% if e.team %} ({{ e.team }}){% endif %}{% else %}{{ e.team }}{% endif %}</span>
+                    <span class="shl-event-detail">{{ e.detail }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="shl-game{% if game.live %} shl-game--live{% endif %}">
+            <span class="shl-game-status xsmall{% if not game.live %} dimmed{% endif %}">{% if game.live %}<span class="shl-dot"></span>{% endif %}<span>{{ game.tag }}</span></span>
+            <span class="shl-game-team shl-game-team--home{% if game.home.fav %} shl-fav-text{% endif %}">{{ game.home.name }}</span>
+            <span class="shl-game-score{% if game.score %} bright{% else %} dimmed{% endif %}">{{ game.score | replace(" ", "") if game.score else "–" }}</span>
+            <span class="shl-game-team shl-game-team--away{% if game.away.fav %} shl-fav-text{% endif %}">{{ game.away.name }}</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if table %}
+    <table class="shl-table small">
+        <tr class="shl-head dimmed xsmall">
+            <th class="shl-col-rank"></th><th class="shl-col-team">Lag</th>
+            {% if all_stats %}<th class="shl-col-num">M</th><th class="shl-col-num">V</th><th class="shl-col-num">ÖTV</th><th class="shl-col-num">ÖTF</th><th class="shl-col-num">F</th><th class="shl-col-goals">Mål</th>{% endif %}
+            <th class="shl-col-num">+/-</th><th class="shl-col-points">P</th>
+        </tr>
+        {% for team in table %}
+        <tr class="shl-row{% if team.fav %} shl-row--fav{% endif %}{% if team.divide %} shl-row--divide{% endif %}{% if team.zone %} shl-row--{{ team.zone }}{% endif %}">
+            <td class="shl-col-rank">{{ team.rank }}</td>
+            <td class="shl-col-team">{{ crest(team.logo) }}<span class="shl-team-name{% if team.fav %} bright{% endif %}">{{ team.display }}</span></td>
+            {% if all_stats %}
+            <td class="shl-col-num">{{ team.gp }}</td><td class="shl-col-num">{{ team.w }}</td><td class="shl-col-num">{{ team.otw }}</td>
+            <td class="shl-col-num">{{ team.otl }}</td><td class="shl-col-num">{{ team.l }}</td>
+            <td class="shl-col-goals dimmed">{{ team.gf }}–{{ team.ga }}</td>
+            {% endif %}
+            <td class="shl-col-num shl-diff--{{ team.diff_class }}">{{ team.diff_text }}</td>
+            <td class="shl-col-points">{{ team.points }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    {% if foot %}
+    <div class="shl-foot xsmall{% if foot.stale %} shl-foot--stale{% else %} dimmed{% endif %}">{% if foot.stale %}<i data-lucide="triangle-alert" class="shl-warn"></i>{% endif %}{{ foot.text }}</div>
+    {% endif %}
+    {% endif %}
+</div>
+
+<!-- Ported from MMM-SHL-Tabell.css. Restraint is the design: the mirror's white and greys by default; with
+     Look = Colour, colour where it says something (the favourite, live, goal difference, the zones). -->
+<style>
+.shl {
+    --shl-fav: #ffd166;
+    --shl-live: #ff5a5a;
+    --shl-up: #6dd47e;
+    --shl-down: #e8796f;
+    --shl-even: var(--color-dimmed-charcoal, #666);
+    --shl-playoff: #45c07a;
+    --shl-playin: #5aa9e6;
+    --shl-relegation: #e06c6c;
+    --shl-rule: rgba(255, 255, 255, 0.18);
+    --shl-stripe: rgba(255, 255, 255, 0.035);
+    --shl-disc: #000;
+    --shl-fav-bg: rgba(255, 209, 102, 0.13);
+    --shl-fav-line: rgba(255, 209, 102, 0.3);
+    --shl-fav-glow: rgba(255, 209, 102, 0.4);
+    --shl-live-bg: rgba(255, 90, 90, 0.2);
+    --shl-live-line: rgba(255, 90, 90, 0.4);
+    --shl-live-glow: rgba(255, 90, 90, 0.5);
+    width: 100%;
+    color: var(--color-standard-gray, #999);
+    font-variant-numeric: tabular-nums;
+}
+/* The mirror's grey: the favourite and live are carried by brightness, and the crests are grey too */
+.shl--grey {
+    --shl-fav: #ffffff;
+    --shl-live: #ffffff;
+    --shl-up: #ffffff;
+    --shl-down: var(--color-standard-gray, #999);
+    --shl-playoff: #ffffff;
+    --shl-playin: #bbbbbb;
+    --shl-relegation: var(--color-dimmed-charcoal, #666);
+    --shl-fav-bg: rgba(255, 255, 255, 0.1);
+    --shl-fav-line: rgba(255, 255, 255, 0.32);
+    --shl-fav-glow: rgba(255, 255, 255, 0.35);
+    --shl-live-bg: rgba(255, 255, 255, 0.1);
+    --shl-live-line: rgba(255, 255, 255, 0.35);
+    --shl-live-glow: rgba(255, 255, 255, 0.4);
+}
+.shl--grey .shl-logo img { filter: grayscale(1) brightness(1.15); }
+
+/* MagicMirror's sizes and shades, in the mirror's palette */
+.shl .small { font-size: 1em; }
+.shl .xsmall { font-size: 0.78em; }
+.shl .dimmed { color: var(--color-dimmed-charcoal, #666); }
+.shl .bright { color: var(--color-high-contrast, #fff); }
+.shl-message { padding: 0.4em 0; }
+
+/* ── the game ── */
+.shl-live { margin-bottom: 0.7em; }
+.shl-hero { padding: 0.55em 0.8em 0.6em; border-radius: 0.55em; text-align: center; background: rgba(255, 255, 255, 0.045); }
+.shl-hero--live {
+    background: radial-gradient(ellipse at center, var(--shl-live-bg), transparent 72%);
+    box-shadow: inset 0 0 0 1px var(--shl-live-line);
+}
+.shl-hero--done { background: rgba(255, 255, 255, 0.03); }
+.shl-hero-tag { display: flex; align-items: center; justify-content: center; gap: 0.4em; font-size: 0.8em; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 0.25em; }
+.shl-hero--live .shl-hero-tag-text { color: var(--shl-live); }
+.shl-hero-score { display: flex; align-items: center; justify-content: center; gap: 0.7em; }
+.shl-hero-side { display: flex; flex-direction: column; align-items: center; gap: 0.2em; flex: 1 1 0; font-size: 1.1em; color: var(--color-high-contrast, #fff); }
+.shl-hero-nums { font-size: 2.6em; font-weight: 300; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; color: #fff; }
+.shl-hero--live .shl-hero-nums { text-shadow: 0 0 0.3em var(--shl-live-glow); }
+.shl-hero-venue { margin-top: 0.3em; }
+.shl-events { margin-top: 0.6em; padding-top: 0.45em; border-top: 1px solid var(--shl-rule); text-align: left; }
+.shl-event { display: flex; gap: 0.6em; line-height: 1.5; }
+.shl-event-time { flex: 0 0 4.4em; }
+.shl-event-type { flex: 0 0 2.2em; }
+.shl-event--goal .shl-event-type { color: var(--shl-up); }
+.shl-event--penalty .shl-event-type { color: var(--shl-down); }
+.shl-event-who { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shl-event-detail { white-space: nowrap; }
+
+/* The pulsing dot: the card's only motion, and only while a game is played */
+.shl-dot { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--shl-live); display: inline-block; animation: shl-pulse 2s ease-in-out infinite; }
+@keyframes shl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.shl--still .shl-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .shl-dot { animation: none; } }
+
+/* ── one line per game (Games Shown: Every game) ── */
+.shl-game { display: flex; align-items: center; gap: 0.5em; padding: 0.14em 0; color: var(--color-high-contrast, #fff); }
+.shl-game-status { display: flex; align-items: center; gap: 0.3em; flex: 0 0 5.5em; }
+.shl-game--live .shl-game-status { color: var(--shl-live); }
+.shl-game-team { flex: 1 1 0; }
+.shl-game-team--home { text-align: right; }
+.shl-game-score { flex: 0 0 3.2em; text-align: center; }
+
+/* ── crests, each on a black disc so it blends into the glass ── */
+.shl-logo { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: var(--shl-disc); flex: 0 0 auto; margin-right: 0.45em; vertical-align: -0.35em; }
+.shl-logo img { width: 1.15em; height: 1.15em; object-fit: contain; display: block; }
+.shl-logo--hero { width: 2.4em; height: 2.4em; margin-right: 0; vertical-align: baseline; }
+.shl-logo--hero img { width: 1.85em; height: 1.85em; }
+
+/* ── the table ── */
+.shl-table { width: 100%; border-collapse: collapse; font-size: 1.05em; }
+.shl-table th { font-weight: 400; font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.1em; padding: 0 0.3em 0.25em; border-bottom: 1px solid var(--shl-rule); }
+.shl-table td { padding: 0.04em 0.3em; line-height: 1.35; white-space: nowrap; border-bottom: 1px solid transparent; }
+.shl-row:nth-child(even) td { background: var(--shl-stripe); }
+.shl-col-rank { width: 2.1em; text-align: right; padding-left: 0.6em !important; color: rgba(255, 255, 255, 0.55); }
+.shl-col-team { text-align: left; width: 100%; color: var(--color-high-contrast, #fff); }
+.shl-team-name { vertical-align: middle; }
+.shl-col-num { text-align: right; width: 2.3em; }
+.shl-col-goals { text-align: right; width: 4em; }
+.shl-col-points { text-align: right; width: 2.6em; color: #fff; font-weight: 400; }
+.shl-row--playoff .shl-col-rank { color: var(--shl-playoff); }
+.shl-row--playin .shl-col-rank { color: var(--shl-playin); }
+.shl-row--relegation .shl-col-rank { color: var(--shl-relegation); }
+.shl-row--divide td { border-bottom: 1px solid var(--shl-rule); }
+.shl-diff--up { color: var(--shl-up); }
+.shl-diff--down { color: var(--shl-down); }
+.shl-diff--even { color: var(--shl-even); }
+
+/* The favourite: lit, and the only row with a glow. From across the room you find your team first. */
+.shl-row--fav td { background: var(--shl-fav-bg); border-top: 1px solid var(--shl-fav-line); border-bottom: 1px solid var(--shl-fav-line); }
+.shl-row--fav .shl-team-name { color: var(--shl-fav); font-weight: 400; }
+.shl-row--fav .shl-col-points { color: var(--shl-fav); text-shadow: 0 0 0.4em var(--shl-fav-glow); }
+.shl-row--fav .shl-logo { box-shadow: 0 0 0 0.12em var(--shl-fav); }
+.shl-fav-text { color: var(--shl-fav); }
+
+/* ── the line under it ── */
+.shl-foot { margin-top: 0.45em; text-align: right; }
+.shl-foot--stale { color: var(--shl-fav); }
+svg.shl-warn { width: 1.1em; height: 1.1em; vertical-align: -0.2em; margin-right: 0.3em; stroke-width: 1.5; }
+
+/* ── the countdown, where the score will be; narrower than a score needs ── */
+.shl-countdown { font-size: 1.9em; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.85); }
+
+/* ── the game takes over the card ── */
+.shl-live--takeover { margin-bottom: 0.4em; }
+.shl-live--takeover .shl-hero { padding: 1.1em 1em 1.2em; font-size: 1.35em; }
+.shl-live--takeover .shl-hero-tag { margin-bottom: 0.6em; }
+.shl-live--takeover .shl-hero-nums { font-size: 3.4em; }
+.shl-live--takeover .shl-logo--hero { transform: scale(1.4); margin: 0.4em 0; }
+.shl-live--takeover .shl-events { margin-top: 1em; padding-top: 0.7em; font-size: 0.7em; }
+.shl-live--takeover .shl-event { line-height: 1.7; }
+</style>
+
+<!-- The countdown ticks to the second ("22:28:21") by rewriting its own text, as the original did. Without the
+     script it reads "22 h 28 min", drawn again every minute. -->
+<script>
+(() => {
+    clearInterval(root._shlTick);
+    const nodes = root.querySelectorAll(".shl-countdown[data-start]");
+    if (nodes.length === 0) return;
+    const pad = (n) => String(n).padStart(2, "0");
+    const left = (ms) => {
+        if (!(ms > 0)) return "Nedsläpp";
+        const total = Math.ceil(ms / 1000);
+        const days = Math.floor(total / 86400);
+        const clock = [Math.floor((total % 86400) / 3600), Math.floor((total % 3600) / 60), total % 60].map(pad).join(":");
+        return days > 0 ? `${days} d ${clock}` : clock;
+    };
+    const tick = () => nodes.forEach((n) => {
+        const text = left(Number(n.dataset.start) - Date.now());
+        if (n.textContent !== text) n.textContent = text;
+    });
+    tick();
+    root._shlTick = setInterval(() => { if (nodes[0].isConnected) tick(); else clearInterval(root._shlTick); }, 1000);
+})();
+</script>

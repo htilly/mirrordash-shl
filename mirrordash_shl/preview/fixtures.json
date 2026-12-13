@@ -1,0 +1,10 @@
+{
+  "captured": "2026-12-17",
+  "answers": {
+    "www.shl.se/api/sports-v2/latest-ssgt/*": "latest-ssgt.json",
+    "www.shl.se/api/statistics-v2/league-standings": "league-standings.json",
+    "www.shl.se/api/sports-v2/today-games": "today-games.json",
+    "www.shl.se/api/sports-v2/next-game-day": "next-game-day.json",
+    "www.shl.se/api/sports-v2/upcoming-live-games": "upcoming-live-games.json"
+  }
+}

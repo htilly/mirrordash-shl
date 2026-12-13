@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SHL",
+  "description": "The SHL standings table, with the favourite team's game live: a countdown the day before, the game in place of the table while it is played.",
+  "requires_mirrordash": "0.21",
+  "type": "object",
+  "properties": {
+    "look": {
+      "type": "string",
+      "default": "grey",
+      "enum": ["grey", "colour"],
+      "enum_titles": ["Mirror grey", "Colour"],
+      "title": "Look",
+      "description": "White and greys like the rest of the mirror, crests included, or the colours: crests, a gold favourite, red for live, green and red goal difference."
+    },
+    "favorite_team": {
+      "type": "string",
+      "default": "FBK",
+      "title": "Favourite Team",
+      "description": "The team to highlight and follow live: a code or a name, e.g. FBK, Frölunda, LHF. Empty for none.",
+      "help": "Codes for 2026/27: FBK, FHC, SAIK, OHK, MIF, LHF, TIK, BIF, RBK, VLH, DIF, LHC, IFB, HV71. Short names (Färjestad, Örebro) work too. A name that matches no team gives a plain table and a line in the log."
+    },
+    "live_games": {
+      "type": "string",
+      "default": "favorite",
+      "enum": ["favorite", "all", "off"],
+      "enum_titles": ["The favourite's game", "Every game", "None"],
+      "title": "Games Shown",
+      "description": "Which games appear: the favourite's (a day before, during and just after), every game in progress, or only the table."
+    },
+    "live_takeover": {
+      "type": "boolean",
+      "default": true,
+      "title": "Game Replaces the Table",
+      "description": "While the game is played, it fills the card instead of the table, until five minutes after the final whistle.",
+      "show_if": {"live_games": ["favorite", "all"]}
+    },
+    "show_events": {
+      "type": "boolean",
+      "default": true,
+      "title": "Goals and Penalties",
+      "description": "List the goals and penalties of the favourite's game.",
+      "show_if": {"live_games": ["favorite"]}
+    },
+    "show_all_stats": {
+      "type": "boolean",
+      "default": false,
+      "title": "Every Column",
+      "description": "Games, wins, overtime, losses and goals too; otherwise only +/- and points."
+    },
+    "show_logos": {
+      "type": "boolean",
+      "default": true,
+      "title": "Crests",
+      "description": "The teams' crests. Fetched once, then kept on the mirror."
+    },
+    "max_rows": {
+      "type": "integer",
+      "format": "slider",
+      "minimum": 4,
+      "maximum": 14,
+      "default": 14,
+      "title": "Teams Shown",
+      "description": "14 is the whole league; fewer for the top of the table."
+    },
+    "show_updated": {
+      "type": "boolean",
+      "default": true,
+      "title": "Show When Updated",
+      "description": "A line under the table: Senast uppdaterad 18:46, and a warning when the table is old."
+    },
+    "pulse": {
+      "type": "boolean",
+      "default": true,
+      "title": "Pulsing Live Dot",
+      "description": "The dot by LIVE pulses while a game is played.",
+      "help": "The card's only motion, and only during play. It keeps the screen redrawing while it pulses; turn it off for a dot that stands still."
+    },
+    "reminder_hours": {
+      "type": "integer",
+      "format": "slider",
+      "minimum": 1,
+      "maximum": 72,
+      "default": 24,
+      "unit": "h",
+      "title": "Countdown From",
+      "description": "How long before puck drop the game appears, with a countdown where the score will be.",
+      "show_if": {"live_games": ["favorite", "all"]},
+      "group": "Advanced"
+    },
+    "final_hold_minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 120,
+      "default": 5,
+      "unit": "min",
+      "title": "Final Score Stays",
+      "description": "How long the final score stays up after the game before the table returns.",
+      "show_if": {"live_games": ["favorite", "all"]},
+      "group": "Advanced"
+    },
+    "dividers": {
+      "type": "string",
+      "default": "6, 10, 13",
+      "title": "Lines After Ranks",
+      "description": "A line under these places: the playoff, play-in and play-out lines. Empty for none.",
+      "pattern": "^[0-9, ]*$",
+      "pattern_message": "Numbers separated by commas, e.g. 6, 10, 13.",
+      "group": "Advanced"
+    },
+    "show_zones": {
+      "type": "boolean",
+      "default": false,
+      "title": "Mark Zones on the Rank",
+      "description": "Mark the rank numbers by zone: playoff, play-in and play-out (in colour, or brightness in grey).",
+      "group": "Advanced"
+    },
+    "zone_playoff": {
+      "type": "integer", "minimum": 0, "maximum": 14, "default": 6,
+      "title": "Playoff Places", "description": "Ranks 1 to this go straight to the playoffs.",
+      "show_if": {"show_zones": [true]}, "group": "Advanced"
+    },
+    "zone_playin": {
+      "type": "integer", "minimum": 0, "maximum": 14, "default": 10,
+      "title": "Play-in Places", "description": "Ranks after the playoff places up to this play the play-in.",
+      "show_if": {"show_zones": [true]}, "group": "Advanced"
+    },
+    "zone_relegation": {
+      "type": "integer", "minimum": 0, "maximum": 14, "default": 14,
+      "title": "Play-out From", "description": "This rank and below play to stay up.",
+      "show_if": {"show_zones": [true]}, "group": "Advanced"
+    },
+    "stale_warning_minutes": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 1440,
+      "default": 90,
+      "unit": "min",
+      "title": "Warn When Older Than",
+      "description": "How old the table may be before the line under it becomes a warning.",
+      "show_if": {"show_updated": [true]},
+      "group": "Advanced"
+    },
+    "series_uuid": {
+      "type": "string",
+      "default": "",
+      "title": "Series",
+      "description": "Leave empty for the SHL. Another league run by Sportality has another id.",
+      "group": "Advanced"
+    }
+  },
+  "exposes": {
+    "favourite_rank": {"type": "sensor", "title": "Favourite's place in the table"},
+    "favourite_points": {"type": "sensor", "title": "Favourite's points"},
+    "favourite_playing": {"type": "binary_sensor", "title": "Favourite playing"}
+  }
+}
